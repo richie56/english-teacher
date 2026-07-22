@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI English Teacher</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-width: 450px;
+            width: 100%;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 { color: #2d3748; font-size: 1.3rem; margin: 0; }
+        .lang-toggle {
+            display: flex;
+            background: #edf2f7;
+            border-radius: 20px;
+            padding: 3px;
+        }
+        .lang-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #718096;
+        }
+        .lang-btn.active {
+            background: #4c51bf;
+            color: white;
+        }
+        .word-card {
+            background: #ebf8ff;
+            border: 2px solid #3182ce;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .word-title { font-size: 1.8rem; font-weight: bold; color: #2c5282; margin: 0; }
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            resize: none;
+        }
+        .btn-send {
+            background: #38a169;
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+        }
+        .ai-box {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            background: #f7fafc;
+            border-left: 4px solid #4c51bf;
+            font-size: 0.95rem;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <h1>AI Teacher</h1>
+        <div class="lang-toggle">
+            <button class="lang-btn" id="btn-cz" onclick="setLanguage('cz')">CZ</button>
+            <button class="lang-btn active" id="btn-en" onclick="setLanguage('en')">EN</button>
+        </div>
+    </div>
+    
+    <div class="word-card">
+        <div class="word-title" id="current-word">VACATION</div>
+    </div>
+
+    <textarea id="student-answer" placeholder="Type your description here..."></textarea>
+    <button class="btn-send" onclick="checkAnswer()">Send Answer</button>
+
+    <div class="ai-box" id="ai-response">
+        👋 <strong>Teacher:</strong> I'm waiting for your description!
+    </div>
+</div>
+
+<script>
+    let currentLang = 'en';
+    const words = ["VACATION", "EMPLOYER", "DEADLINE", "HOBBY"];
+    let wordIndex = 0;
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        document.getElementById('btn-cz').className = lang === 'cz' ? 'lang-btn active' : 'lang-btn';
+        document.getElementById('btn-en').className = lang === 'en' ? 'lang-btn active' : 'lang-btn';
+        document.getElementById('student-answer').placeholder = lang === 'cz' ? 'Napiš svůj popis sem...' : 'Type your description here...';
+        document.getElementById('ai-response').innerHTML = lang === 'cz' ? '👋 <strong>Učitel:</strong> Čekám na tvůj popis!' : "👋 <strong>Teacher:</strong> I'm waiting for your description!";
+    }
+
+    function checkAnswer() {
+        const input = document.getElementById('student-answer');
+        const answer = input.value.trim();
+        const response = document.getElementById('ai-response');
+
+        if (!answer) return;
+
+        if (answer.length < 12) {
+            response.innerHTML = currentLang === 'cz' 
+                ? '💬 <strong>Učitel:</strong> Dobrý začátek! Můžeš to ale ještě trochu rozvést?' 
+                : '💬 <strong>Teacher:</strong> Good start! Can you describe it a bit more?';
+        } else {
+            response.innerHTML = currentLang === 'cz' 
+                ? '💬 <strong>Učitel:</strong> Skvělá práce! Přesně takhle to dává smysl.' 
+                : "💬 <strong>Teacher:</strong> Great job! That's a very clear description.";
+            
+            setTimeout(() => {
+                wordIndex = (wordIndex + 1) % words.length;
+                document.getElementById('current-word').textContent = words[wordIndex];
+                input.value = '';
+            }, 2500);
+        }
+    }
+</script>
+
+</body>
+</html>
